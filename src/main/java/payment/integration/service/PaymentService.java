@@ -33,7 +33,7 @@ public class PaymentService {
 
     public Map<String, String> createStripePaymentIntent(@Valid PaymentRequest request) throws StripeException {
         PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
-                .setAmount(request.getAmount())
+                .setAmount(request.getAmount()*100)
                 .setCurrency(request.getCurrency())
                 .setReceiptEmail(request.getEmail())
                 .setDescription(request.getProductName())
@@ -80,12 +80,12 @@ public class PaymentService {
     public Map<String, Object> initializeChapaPayment(PaymentRequest request) {
         String chapaUrl = "https://api.chapa.co/v1/transaction/initialize";
         Map<String, Object> chapaRequest = new HashMap<>();
-        chapaRequest.put("amount", request.getAmount() / 100.0);
+        chapaRequest.put("amount", request.getAmount());
         chapaRequest.put("currency", request.getCurrency());
         chapaRequest.put("email", request.getEmail());
         chapaRequest.put("tx_ref", "tx-" + System.currentTimeMillis());
         chapaRequest.put("callback_url", baseUrl + "/api/payments/chapa/callback");
-        chapaRequest.put("return_url", baseUrl + "/payment/success");
+//        chapaRequest.put("return_url", baseUrl + "/payment/success");
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("Authorization", "Bearer " + chapaSecretKey);
